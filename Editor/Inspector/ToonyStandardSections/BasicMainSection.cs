@@ -98,7 +98,20 @@ namespace Cibbi.ToonyStandard
             }
 
             // Draw cull mode
+            EditorGUI.BeginChangeCheck();
             materialEditor.ShaderProperty(_Cull, Styles.cullMode);
+            if (EditorGUI.EndChangeCheck())
+            {
+                foreach (Material mat in _Cull.targets)
+                {
+                    // Keep the cull mode keywords in sync with the cull mode value, otherwise the outline pass
+                    // can end up in an invalid state and the material renders completely white (notably on Quest)
+                    float cullMode = mat.GetFloat(_Cull.name);
+                    TSFunctions.SetKeyword(mat, "_CULLMODE_OFF", cullMode == 0);
+                    TSFunctions.SetKeyword(mat, "_CULLMODE_FRONT", cullMode == 1);
+                    TSFunctions.SetKeyword(mat, "_CULLMODE_BACK", cullMode == 2);
+                }
+            }
             EditorGUILayout.Space();
 
             // Draw main properties
